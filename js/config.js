@@ -2,7 +2,7 @@
 // Notes are rendered on the matching day view only if they are non-empty.
 export const CONFIG = {
   name: 'Helena',
-  title: 'Po-Adventskalender',
+  title: 'Assventskalender',
   subtitle: '24 Tage · 10 Minuten · 1 Knackpo',
   from: '',            // optional signature, e.g. 'Dein Schatz' — shown under notes / finale if non-empty
   notes: {

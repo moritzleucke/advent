@@ -1,4 +1,4 @@
-# Po-Adventskalender 🍑🎄
+# Assventskalender 🍑🎄
 
 Ein Adventskalender für Helena: 24 Türchen (1.–24. Dezember 2026), jedes mit einem
 10-Minuten-Po-Workout für Einsteigerinnen (Körpergewicht, optional mit Miniband) –

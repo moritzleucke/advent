@@ -356,15 +356,6 @@ async function fillOrnaments(doors, ctx) {
   }
 }
 
-function greeting() {
-  const h = now().getHours();
-  const n = esc(CONFIG.name);
-  if (h >= 5 && h < 11) return `Guten Morgen, ${n} ☀️`;
-  if (h >= 11 && h < 17) return `Hallo, ${n} 👋`;
-  if (h >= 17 && h < 22) return `Guten Abend, ${n} ✨`;
-  return `Noch wach, ${n}? 🌙`;
-}
-
 function garlandSVG() {
   const W = 412;
   const pts = [];
@@ -494,9 +485,7 @@ function renderCalendar(view, ctx) {
   view.innerHTML = `
     <header class="cal-head">
       ${garlandSVG()}
-      <p class="greet">${greeting()}</p>
       <h1 class="cal-title" tabindex="-1">${esc(CONFIG.title)}</h1>
-      <p class="cal-sub">${esc(CONFIG.subtitle)}</p>
     </header>
     ${statusHTML(today)}
     <section class="board" aria-label="Die 24 Türchen">
@@ -837,7 +826,6 @@ function renderDay(view, ctx, day, { hint = false } = {}) {
         <div><h2>Erledigt – stark, ${esc(CONFIG.name)}! 💪</h2>
         <p class="done-text">${earned ? 'Dein Anhänger hängt schon am Baum. Lust auf noch eine Runde Fangspiel?' : 'Dein Geschenk wartet schon auf dich. 🎁'}</p></div>
       </section>` : ''}
-    <p class="intro">${esc(plan.intro)}</p>
     ${note ? `<figure class="note"><p class="note-text">${esc(note)}</p>${from ? `<p class="note-from">– ${esc(from)}</p>` : ''}</figure>` : ''}
     <section class="plan ${bandOn ? 'show-band' : ''}" aria-label="Dein Plan">
       ${info.band ? `<div class="band-toggle">${switchHTML('band', 'Miniband-Varianten zeigen', 'Für alle, die’s etwas knackiger mögen.')}</div>` : ''}
@@ -856,7 +844,6 @@ function renderDay(view, ctx, day, { hint = false } = {}) {
         <div class="ex-list">${(plan.cooldown || []).map((c) => exerciseCard(c.id, { badge: `${c.sec} s` })).join('')}</div>
       </div>
     </section>
-    ${plan.tip ? `<aside class="tip"><span class="tip-ico" aria-hidden="true">💡</span><div><h3>Tipp des Tages</h3><p>${esc(plan.tip)}</p></div></aside>` : ''}
     ${day === 24 && CONFIG.finalMessage ? `<section class="finale-letter"><h2>Frohe Weihnachten, ${esc(CONFIG.name)}! 🎄</h2><p>${esc(CONFIG.finalMessage)}</p>${from ? `<p class="note-from">– ${esc(from)}</p>` : ''}</section>` : ''}
     <nav class="daynav" aria-label="Andere Tage">
       ${prev ? `<a href="#/tag/${prev}">${ICON.back}Tag ${prev}</a>` : '<span class="spacer"></span>'}

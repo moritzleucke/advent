@@ -18,9 +18,6 @@ const SEGMENTS = [
 const HOLD = 350; // ms resting on each key frame
 const MOVE = 800; // ms tween between key frames
 
-const reducedMotion = () =>
-  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 function el(name, attrs = {}) {
   const node = document.createElementNS(NS, name);
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
@@ -139,7 +136,7 @@ export function createFigure(pose, { animate = true, label = '' } = {}) {
   const api = {
     el: svg,
     play() {
-      if (raf || current.frames.length < 2 || reducedMotion()) return;
+      if (raf || current.frames.length < 2) return; // instructional: animate even with reduced motion
       start = 0;
       raf = requestAnimationFrame(tick);
     },

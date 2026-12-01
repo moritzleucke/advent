@@ -11,7 +11,7 @@ export const PROGRAM = [
     day: 1,
     title: 'Hallo, Po!',
     focus: 'Basics: Brücke, Seitlage & Vierfüßler',
-    intro: 'Willkommen zu deinem Po-Adventskalender! Heute lernst du in aller Ruhe vier Grundübungen kennen, die dich durch den ganzen Dezember begleiten.',
+    intro: 'Willkommen zu deinem Assventskalender! Heute lernst du in aller Ruhe vier Grundübungen kennen, die dich durch den ganzen Dezember begleiten.',
     warmup: [{ id: 'hip-circles', sec: 30 }, { id: 'cat-cow', sec: 30 }],
     main: { rounds: 2, work: 30, rest: 30, exercises: ['glute-bridge', 'clamshell', 'donkey-kick', 'fire-hydrant'] },
     cooldown: [{ id: 'childs-pose', sec: 30 }, { id: 'knees-to-chest', sec: 30 }],
