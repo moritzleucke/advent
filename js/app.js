@@ -40,7 +40,6 @@ const ICON = {
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5a5 5 0 0 0-5 5V10h-.5A2.5 2.5 0 0 0 4 12.5v7A2.5 2.5 0 0 0 6.5 22h11a2.5 2.5 0 0 0 2.5-2.5v-7a2.5 2.5 0 0 0-2.5-2.5H17V7.5a5 5 0 0 0-5-5zm-3 5a3 3 0 0 1 6 0V10H9z"/></svg>',
   clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>',
-  yt: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4.5" fill="currentColor"/><path d="M10 9.2v5.6l4.8-2.8z" fill="var(--surface)"/></svg>',
 };
 
 // small decorative door motifs (24x24)
@@ -480,8 +479,6 @@ function renderCalendar(view, ctx) {
   setTitle('');
   const today = todayDay();
   const earned = store.earnedOrnaments().filter((d) => d >= 1 && d <= 24);
-  const from = CONFIG.from ? ` · ${esc(CONFIG.from)}` : '';
-
   view.innerHTML = `
     <header class="cal-head">
       ${garlandSVG()}
@@ -516,8 +513,7 @@ function renderCalendar(view, ctx) {
       </ol>
       <p class="howto-note">💡 Leg dir eine Matte oder ein Handtuch hin und stell dein Handy so, dass du den Bildschirm siehst. Hör auf deinen Körper: Wenn etwas zwickt, nimm die leichtere Variante oder mach kurz Pause.</p>
       <p class="howto-note">📱 Als App: Im Chrome-Menü <b>⋮</b> auf „Zum Startbildschirm hinzufügen“ tippen – dann ist dein Kalender immer nur einen Tipp entfernt.</p>
-    </details>
-    <p class="foot">Mit <span class="heart">♥</span> gemacht für ${esc(CONFIG.name)}${from}</p>`;
+    </details>`;
 
   // doors
   const grid = view.querySelector('.doors');
@@ -654,12 +650,11 @@ const secSum = (arr) => (arr || []).reduce((s, x) => s + (Number(x.sec) || 0), 0
 const minLabel = (sec) => (sec % 60 === 0 ? `${sec / 60} Min` : `${(sec / 60).toFixed(1).replace('.', ',')} Min`);
 
 function exerciseCard(id, { badge, index = 0 }) {
-  const ex = EXERCISES[id] || { name: id, alias: '', how: '', cues: [], easier: '', band: null, yt: id };
+  const ex = EXERCISES[id] || { name: id, alias: '', how: '', cues: [], easier: '', band: null };
   const badges = [`<span class="badge badge-time">${esc(badge)}</span>`];
   if (ex.sides === 2) badges.push('<span class="badge badge-side">beide Seiten</span>');
   if (ex.alternating) badges.push('<span class="badge badge-side">abwechselnd</span>');
   if (ex.band) badges.push('<span class="badge badge-band">+ Band</span>');
-  const yt = `https://www.youtube.com/results?search_query=${encodeURIComponent(ex.yt || ex.alias || ex.name)}`;
   const cues = (ex.cues || []).map((c) => `<li>${esc(c)}</li>`).join('');
   return `<details class="ex" data-ex="${esc(id)}">
     <summary>
@@ -676,7 +671,6 @@ function exerciseCard(id, { badge, index = 0 }) {
       ${cues ? `<ul class="cues">${cues}</ul>` : ''}
       ${ex.easier ? `<p class="ex-var"><b>Leichter:</b> ${esc(ex.easier)}</p>` : ''}
       ${ex.band ? `<p class="ex-var band"><b>Mit Miniband:</b> ${esc(ex.band)}</p>` : ''}
-      <a class="yt" href="${esc(yt)}" target="_blank" rel="noopener noreferrer">${ICON.yt}Video-Anleitung ↗</a>
     </div>
   </details>`;
 }

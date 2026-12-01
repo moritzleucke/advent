@@ -731,8 +731,6 @@ body.has-actionbar { --toast-lift: 140px; }
 .howto-note { margin: 14px 0 0; padding: 12px 14px; border-radius: var(--r-md); background: var(--surface-2); color: var(--ink-soft); font-size: 14px; line-height: 1.45; }
 .howto-note:last-child { margin-bottom: 16px; }
 
-.foot { margin: 26px 0 8px; text-align: center; color: var(--muted); font-size: 13.5px; font-weight: 700; }
-.foot .heart { color: var(--berry-2); }
 
 /* ================================================================
    DAY VIEW
@@ -921,15 +919,6 @@ body.has-actionbar { --toast-lift: 140px; }
 .ex-var.band { background: var(--berry-soft); }
 .ex-var.band b { color: var(--berry); }
 .plan:not(.show-band) .ex-var.band, .plan:not(.show-band) .badge-band { display: none; }
-.yt {
-  display: inline-flex; align-items: center; gap: 8px;
-  min-height: 44px; padding: 0 14px 0 10px;
-  border-radius: var(--r-pill);
-  background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line);
-  color: var(--ink); text-decoration: none; font-weight: 800; font-size: 14.5px;
-}
-.yt svg { width: 22px; height: 22px; color: var(--berry-2); }
-.yt:active { background: var(--bg-deep); }
 
 .rest-note { margin: 10px 4px 0; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13.5px; font-weight: 700; }
 .rest-note::before, .rest-note::after { content: ""; flex: 1; height: 1px; background: var(--line); }
