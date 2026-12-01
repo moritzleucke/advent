@@ -363,8 +363,8 @@ ${wheel(26)}${wheel(77)}`)}`,
   // ------------------------------------------------------------ 24 · Goldener Seestern (Baumspitze)
   24: {
     name: 'Goldener Seestern',
-    catch: 'Gold-Seesterne',
-    line: 'Alle 24 Tage geschafft! Du bist der hellste Stern am Baum – Frohe Weihnachten! ✨',
+    catch: 'goldene Seesterne',
+    line: 'Heiligabend! Du bist und bleibst der hellste Stern an diesem Baum – frohe Weihnachten! ✨',
     draw: () => {
       const cx = 50, cy = 55, Rt = 40, Ri = 17.5, w = 7.5, b = 7.5;
       const P = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];

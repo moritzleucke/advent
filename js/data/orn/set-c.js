@@ -324,7 +324,7 @@ ${bulb(15.5, 35.2, C.red, 8)}${bulb(30.5, 33.2, C.gold, -4)}${bulb(69.5, 33.2, C
   21: {
     name: 'Seestern',
     catch: 'Seesterne',
-    line: 'Ein Stern vom Meeresgrund für die längste Nacht – ab morgen wird’s wieder heller!',
+    line: 'Ein Stern vom Meeresgrund für die längste Nacht – danach wird’s jeden Tag heller!',
     draw: () => {
       const S = '#ff8a72', SD = '#e2604f', DOT = '#ffd4c6';
       const cx = 50, cy = 55;

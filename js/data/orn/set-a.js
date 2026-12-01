@@ -1,5 +1,5 @@
 // Ornament set A (days 1, 3, 4, 8, 9, 12, 20, 23) — comic stickers built on kit.js.
-import { INK, W_OUT, W_IN, C, R, LOOP, sticker, hi, eye, googly, cheek, smile, santaHat, holly } from './kit.js';
+import { INK, W_OUT, W_IN, C, R, LOOP, sticker, hi, eye, cheek, smile, santaHat, holly } from './kit.js';
 
 // ---------------------------------------------------------------- local helpers
 const OUT = `stroke="${INK}" stroke-width="${W_OUT}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -65,60 +65,195 @@ ${hi(-1.2, -1, 1.4, 0.8, -35)}
 </g>`;
 
 // ---------------------------------------------------------------- 1 · Tom, die Eidechse (Hoppers)
-const LIME = '#86d64a', LIMED = '#4f9d2c', BELLY = '#eaf7a4';
-
 // thick outlined limb along a path (same outline weight as filled shapes)
 const limb = (d, w, fill) =>
   `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w + 2 * W_OUT}" stroke-linecap="round" stroke-linejoin="round"/>` +
   `<path d="${d}" fill="none" stroke="${fill}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 
-// gecko foot: three round toe pads, toes pointing to -x, origin at the ankle
-const gFoot = (x, y, rot = 0, fill = LIME, s = 1) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
-<path d="M2.6 -3.6 C-1 -4.4 -5 -3.6 -7.6 -1.8 C-10.2 -0.2 -9.6 3.2 -6.8 3 C-6.2 4.8 -3.2 5.2 -2.2 3.4 C-1.2 5.2 2 5 2.4 2.8 C4.4 2.2 4.8 -2.4 2.6 -3.6Z" fill="${fill}" ${OUT}/>
-</g>`;
-
+// Tom from Pixar's "Hoppers", drawn after a film still: smooth mint skin, upright S-curve with a long neck,
+// head tilted up/right, two big cream eyes bulging out of the crown (left pupil at you, right one off to the
+// side), wide content smile, thin splayed arms, short bent legs, thick tail sweeping left and curling up.
+// Christmas touch: knitted scarf at the base of the neck with one end fluttering out behind him.
+// Geometry is authored in the still's own 976×976 px space and mapped into the viewBox; head and eyes are
+// enlarged a little so he still reads at 30–64 px. Belly/shade are clipped to the silhouette ($tomsil).
 function tom() {
-  // gecko-on-the-wall pose: body + splayed legs seen from above, goofy face turned to the viewer
-  const spine = [[50, 42], [49.6, 52], [50.4, 62], [52.4, 71], [54, 80], [52.4, 87.6], [46.4, 91.4], [40, 89.6], [37.6, 84.4], [40.4, 80.4], [44.6, 81], [45.6, 84.6]];
-  const pts = [];
-  // resample the spine smoothly (Catmull-Rom) so the band has many points
-  for (let i = 0; i < spine.length - 1; i++) {
-    const p0 = spine[i - 1] || spine[i], p1 = spine[i], p2 = spine[i + 1], p3 = spine[i + 2] || p2;
-    for (let k = 0; k < 6; k++) {
-      const t = k / 6, t2 = t * t, t3 = t2 * t;
-      pts.push([0, 1].map((j) => 0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3)));
+  const SKIN = '#8fd08a', SKIND = '#4f9a5f', BELLY = '#d3eca6', EYEW = '#fdf8e4', SCARF = C.red, SCARFD = C.redD;
+  // closed Catmull-Rom curve through pts
+  const loopCurve = (pts) => {
+    const n = pts.length;
+    let d = `M${P(...pts[0])}`;
+    for (let i = 0; i < n; i++) {
+      const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+      d += `C${P(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)} ${P(p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)} ${P(...p2)}`;
+    }
+    return `${d}Z`;
+  };
+  // Catmull-Rom resample of a control polyline (k samples per segment)
+  const resample = (ctrl, k = 6) => {
+    const pts = [];
+    for (let i = 0; i < ctrl.length - 1; i++) {
+      const p0 = ctrl[i - 1] || ctrl[i], p1 = ctrl[i], p2 = ctrl[i + 1], p3 = ctrl[i + 2] || p2;
+      for (let s = 0; s < k; s++) {
+        const t = s / k, t2 = t * t, t3 = t2 * t;
+        pts.push([0, 1].map((j) => 0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3)));
+      }
+    }
+    pts.push(ctrl[ctrl.length - 1]);
+    return pts;
+  };
+
+  // --- still (px) → viewBox. T() enlarges the head about the upper neck; eyes get an extra ER on top.
+  const HS = 1.2, ER = 1.28, PIV = [560, 300];
+  const T = (X, Y) => {
+    if (Y >= PIV[1]) return [X, Y];
+    const u = Math.min(1, (PIV[1] - Y) / 75), f = 1 + (HS - 1) * u * u * (3 - 2 * u);
+    return [PIV[0] + (X - PIV[0]) * f, PIV[1] + (Y - PIV[1]) * f];
+  };
+  // eye balls measured on the still (L x 486–575 / y 98–166, R x 607–686 / y 98–165), centres nudged apart
+  // so green skin still rises between the enlarged balls; p = pupil offset in radii, pr = pupil radius (px)
+  const EYES = [
+    { c: [517, 131], rx: 45, ry: 37, p: [-0.04, 0.04], pr: 16.5 },
+    { c: [661, 129], rx: 40, ry: 36, p: [0.48, 0.06], pr: 15 },
+  ];
+  const eyeTop = Math.min(...EYES.map((e) => T(...e.c)[1] - e.ry * HS * ER));
+  const BOX = { l: 36, r: 812, t: eyeTop - 4, b: 897 };
+  const K = Math.min(83 / (BOX.r - BOX.l), 81.5 / (BOX.b - BOX.t));
+  const OX = 50 - ((BOX.l + BOX.r) / 2) * K, OY = 14.5 - BOX.t * K;
+  const V = (X, Y) => { const [a, b] = T(X, Y); return [a * K + OX, b * K + OY]; };
+  const VV = (pts) => pts.map(([X, Y]) => V(X, Y));
+  const k = (len) => len * K;
+  const kh = (len) => len * K * HS;
+
+  // parts sharing one merged ink outline: { d, w } stroke path, { c, r } disc, { e: [x, y, rx, ry, rot] } ellipse;
+  // a part's own `wo` overrides the outline pad (thin fingers keep a slimmer rim)
+  const merged = (parts, fill, wo = W_OUT) => {
+    const draw = (pad0, col) => parts.map((p) => {
+      const pad = pad0 && p.wo !== undefined ? p.wo : pad0;
+      if (p.d) return `<path d="${p.d}" fill="none" stroke="${col}" stroke-width="${R(p.w + 2 * pad)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      if (p.c) return `<circle cx="${R(p.c[0])}" cy="${R(p.c[1])}" r="${R(p.r + pad)}" fill="${col}"/>`;
+      const [x, y, rx, ry, rot = 0] = p.e;
+      return `<ellipse cx="${R(x)}" cy="${R(y)}" rx="${R(rx + pad)}" ry="${R(ry + pad)}" transform="rotate(${rot} ${R(x)} ${R(y)})" fill="${col}"/>`;
+    }).join('');
+    return draw(wo, INK) + draw(0, fill);
+  };
+  // thin arm + splayed hand with round finger tips (fingers lengthened about the palm by hs)
+  const arm = (centre, palm, tips, { aw = 3.4, fw = 1.1, tr = 1.15, hs = 1.42, wo = 2.1, fo = 1.75 } = {}) => {
+    const pc = V(...palm);
+    const parts = [{ d: curve(VV(centre)), w: aw }, { c: pc, r: 1.9 }];
+    for (const t of tips) {
+      const tp = V(...t), q = [pc[0] + (tp[0] - pc[0]) * hs, pc[1] + (tp[1] - pc[1]) * hs];
+      parts.push({ d: `M${P(...pc)}L${P(...q)}`, w: fw, wo: fo }, { c: q, r: tr, wo: fo });
+    }
+    return merged(parts, SKIN, wo);
+  };
+  // short leg + foot with round toe pads
+  const leg = (centre, foot, pads, w = 5.4) => {
+    const parts = [{ d: curve(VV(centre)), w }, { e: [...V(foot[0], foot[1]), k(foot[2]), k(foot[3]), foot[4] || 0] }];
+    for (const [x, y, r] of pads) parts.push({ c: V(x, y), r: k(r) });
+    return merged(parts, SKIN, W_OUT);
+  };
+
+  // --- tail: thick base hidden in the body, sweeps left along the ground and curls up at the end
+  const tailC = [[540, 748], [460, 748], [400, 757], [330, 762], [260, 758], [195, 748], [140, 728], [96, 698], [69, 660], [66, 618], [84, 584], [118, 561], [158, 550], [194, 549], [214, 551]];
+  const tailW = [190, 186, 160, 142, 122, 106, 92, 80, 68, 58, 48, 38, 30, 25, 22];
+  const tpts = resample(VV(tailC), 6);
+  const tw = (t) => {
+    const f = t * (tailW.length - 1), i = Math.min(tailW.length - 2, Math.floor(f)), u = f - i;
+    const w = k(tailW[i] * (1 - u) + tailW[i + 1] * u);
+    return t > 0.965 ? w * Math.sqrt(Math.max(0, 1 - ((t - 0.965) / 0.035) ** 2)) : w;
+  };
+  const tail = band(tpts, (t) => -tw(t) / 2, (t) => tw(t) / 2);
+  const tailShade = band(tpts, (t) => tw(t) * 0.16, (t) => tw(t) / 2);
+  // scale texture (tail only): small roof-tile arcs, fading out before the tip
+  let scales = '';
+  for (let i = 4; i < tpts.length - 14; i += 3) {
+    const [x, y] = tpts[i], [x2, y2] = tpts[i + 1];
+    const dx = x2 - x, dy = y2 - y, l = Math.hypot(dx, dy) || 1, nx = dy / l, ny = -dx / l, w = tw(i / (tpts.length - 1));
+    for (const off of (i % 2 ? [0.02, 0.26] : [0.14])) {
+      const cx = x + nx * w * off, cy = y + ny * w * off, r = Math.max(0.9, w * 0.12);
+      scales += `M${P(cx + nx * r, cy + ny * r)}A${R(r)} ${R(r)} 0 0 1 ${P(cx - nx * r, cy - ny * r)}`;
     }
   }
-  pts.push(spine[spine.length - 1]);
-  // width: neck → round belly → hips → long tapering tail
-  const w = (t) => {
-    const body = t < 0.4 ? 13 + 10 * Math.sin((t / 0.4) * Math.PI) : 13 - 11.2 * Math.pow((t - 0.4) / 0.6, 0.8);
-    return roundEnd(Math.max(1.8, body), t, 0.03);
-  };
-  const sil = band(pts, (t) => -w(t) / 2, (t) => w(t) / 2);
-  const shade = band(pts, (t) => w(t) * 0.12, (t) => w(t) / 2);
-  const leg = (d, foot) => limb(d, 5.6, LIME) + foot;
+
+  // --- head + long neck + torso as one silhouette (clockwise from the crown). The crown rises along the left
+  // ball, runs hidden behind both balls with a shallow green notch between them, then drops to the snout.
+  const sil = loopCurve(VV([
+    [452, 144], [486, 116], [536, 100], [562, 102], [592, 108], [624, 102], [661, 98], [700, 116], [714, 148], [716, 175], [714, 200], [701, 226], [676, 245], [655, 262], [640, 281],
+    [634, 312], [635, 345], [644, 376], [663, 398], [686, 419], [697, 456], [695, 512], [696, 572], [693, 632], [684, 690], [664, 738],
+    [632, 778], [592, 808], [545, 832], [497, 842], [463, 834], [455, 790], [461, 720], [467, 650], [469, 580], [465, 516], [452, 472],
+    [433, 436], [418, 398], [408, 350], [403, 300], [404, 256], [410, 214], [423, 184], [440, 160],
+  ]));
+  const belly = loopCurve(VV([[628, 272], [596, 300], [566, 365], [556, 445], [557, 535], [566, 625], [582, 712], [606, 790], [700, 820], [760, 600], [740, 380], [700, 270], [665, 262]]));
+  const backShade = curve(VV([[430, 150], [405, 210], [398, 280], [404, 350], [425, 420], [458, 480], [468, 580], [466, 680], [470, 760], [520, 850]]));
+
+  // --- limbs
+  const armL = arm([[475, 452], [440, 446], [408, 459], [383, 484], [367, 515], [362, 530]], [358, 541], [[318, 534], [330, 571], [365, 584], [394, 560]]);
+  const armR = arm([[662, 420], [690, 428], [716, 441], [738, 462], [752, 486], [756, 502]], [762, 512], [[800, 487], [801, 528], [772, 548], [739, 536]]);
+  const legL = leg([[438, 720], [434, 780], [432, 835], [428, 862]], [419, 873, 46, 17], [[384, 879, 16], [417, 882, 17], [451, 880, 15]]);
+  const legR = leg([[620, 760], [662, 775], [681, 800], [676, 835], [668, 860]], [686, 867, 44, 15], [[665, 872, 14], [695, 872, 15], [724, 867, 13]]);
+  const toeCreases = [[400, 868, 401, 885], [434, 868, 434, 886], [680, 862, 680, 880], [710, 860, 710, 878]]
+    .map(([a, b, c, d]) => `M${P(...V(a, b))}L${P(...V(c, d))}`).join('');
+
+  // --- face. Only the exposed upper rims of the balls get bold ink (an underlay the head fill hides); inside
+  // the skin they keep a thin rim + a soft lid crease, so the pair reads as eyes, not as glasses.
+  const eyes = EYES.map((e) => {
+    const [cx, cy] = V(...e.c), rx = kh(e.rx) * ER, ry = kh(e.ry) * ER;
+    return { cx, cy, rx, ry, px: cx + e.p[0] * rx, py: cy + e.p[1] * ry, pr: kh(e.pr) * ER };
+  });
+  const EO = 1.6;
+  const eyeInk = eyes.map((e) => `<ellipse cx="${R(e.cx)}" cy="${R(e.cy)}" rx="${R(e.rx + EO)}" ry="${R(e.ry + EO)}" fill="${INK}"/>`).join('');
+  const creases = eyes.map((e) => `<path d="M${P(e.cx - e.rx * 0.78, e.cy + e.ry * 0.9)}Q${P(e.cx, e.cy + e.ry * 1.48)} ${P(e.cx + e.rx * 0.78, e.cy + e.ry * 0.9)}" fill="none" stroke="${SKIND}" stroke-width="1.3" stroke-linecap="round" opacity=".7"/>`).join('');
+  const balls = eyes.map((e) => `<ellipse cx="${R(e.cx)}" cy="${R(e.cy)}" rx="${R(e.rx)}" ry="${R(e.ry)}" fill="${EYEW}"/>` +
+    `<path d="M${P(e.cx - e.rx * 0.8, e.cy + e.ry * 0.55)}Q${P(e.cx, e.cy + e.ry * 0.98)} ${P(e.cx + e.rx * 0.8, e.cy + e.ry * 0.55)}Q${P(e.cx, e.cy + e.ry * 1.26)} ${P(e.cx - e.rx * 0.8, e.cy + e.ry * 0.55)}Z" fill="#ebe2bf"/>` +
+    `<ellipse cx="${R(e.cx)}" cy="${R(e.cy)}" rx="${R(e.rx)}" ry="${R(e.ry)}" fill="none" stroke="${INK}" stroke-width="1.3"/>` +
+    `<circle cx="${R(e.px)}" cy="${R(e.py)}" r="${R(e.pr)}" fill="${INK}"/>` +
+    `<circle cx="${R(e.px + e.pr * 0.34)}" cy="${R(e.py - e.pr * 0.36)}" r="${R(e.pr * 0.34)}" fill="#fff"/>`).join('');
+  const smileD = curve(VV([[447, 190], [480, 207], [530, 224], [585, 231], [632, 228], [668, 220], [690, 211]]));
+  const dimple = curve(VV([[438, 183], [447, 190], [452, 200]]));
+  const nostrils = [[637, 196], [655, 197]].map(([x, y]) => { const [a, b] = V(x, y); return `<ellipse cx="${R(a)}" cy="${R(b)}" rx=".75" ry=".55" transform="rotate(20 ${R(a)} ${R(b)})" fill="${INK}"/>`; }).join('');
+
+  // --- Christmas: red/white knitted scarf at the base of the long neck (neck + eyes stay free), one fringed end
+  // fluttering out to the back-left
+  const scarfBand = loopCurve(VV([[394, 334], [460, 349], [530, 356], [600, 352], [652, 336], [664, 368], [658, 404], [600, 420], [530, 424], [460, 417], [398, 401], [386, 366]]));
+  const scarfEnd = `M${P(...V(424, 350))}C${P(...V(392, 342))} ${P(...V(362, 342))} ${P(...V(338, 354))}C${P(...V(320, 363))} ${P(...V(300, 364))} ${P(...V(280, 356))}`
+    + `L${P(...V(284, 420))}C${P(...V(304, 428))} ${P(...V(326, 424))} ${P(...V(346, 413))}C${P(...V(370, 400))} ${P(...V(398, 404))} ${P(...V(424, 410))}Z`;
+  const stripesBand = [[[468, 352], [466, 418]], [[540, 357], [540, 424]], [[612, 350], [616, 416]]].map((s) => curve(VV(s))).join('');
+  const stripesEnd = [[[372, 343], [376, 405]], [[322, 362], [326, 426]]].map((s) => curve(VV(s))).join('');
+  const knit = [[430, 384], [503, 390], [576, 390], [640, 380]].map(([x, y]) => { const [a, b] = V(x, y); return `M${P(a - 1.2, b - 0.6)}l1.2 1.3 1.2 -1.3`; }).join('');
+  const fringe = [[282, 366, 262, 364], [283, 386, 263, 388], [284, 406, 264, 411]]
+    .map(([a, b, c, d]) => `M${P(...V(a, b))}L${P(...V(c, d))}`).join('');
+
   return `
-${leg('M45 52 L32 51.4 L26.4 44', gFoot(25.8, 43, 52))}
-${leg('M55 52 L68 51.4 L73.6 44', gFoot(74.2, 43, 128))}
-${leg('M45.6 68 L32.6 70 L27.6 77.6', gFoot(27, 78.4, -48))}
-${leg('M55.4 68 L68.4 70 L73.4 77.6', gFoot(74, 78.4, -132))}
-<path d="${sil}" fill="${LIME}" ${OUT}/>
-<path d="${shade}" fill="${LIMED}" opacity=".5"/>
-<path d="M49.6 52 a3.2 2.4 0 1 0 0.01 0M45.8 59.6 a2 1.6 0 1 0 0.01 0M53.4 61.6 a2.2 1.7 0 1 0 0.01 0M49.6 68.6 a2.4 1.8 0 1 0 0.01 0M53.4 77 a1.8 1.4 0 1 0 0.01 0M49.6 86.6 a1.5 1.2 0 1 0 0.01 0" fill="${LIMED}" opacity=".6"/>
-${hi(45.4, 56, 3, 1.3, -70)}
+<clipPath id="$tomsil"><path d="${sil}"/></clipPath>
+<path d="${tail}" fill="${SKIN}" ${OUT}/>
+<path d="${tailShade}" fill="${SKIND}" opacity=".45"/>
+<path d="${scales}" fill="none" stroke="${SKIND}" stroke-width="1" stroke-linecap="round" opacity=".55"/>
+${hi(...V(120, 600), 2.2, 0.9, -60, 0.75)}
+<path d="${tail}" fill="none" ${OUT}/>
+${legL}${legR}
+<path d="${toeCreases}" fill="none" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/>
+${armL}${armR}
+${eyeInk}
+<path d="${sil}" fill="${SKIN}"/>
+<g clip-path="url(#$tomsil)">
+<path d="${belly}" fill="${BELLY}"/>
+<path d="${backShade}" fill="none" stroke="${SKIND}" stroke-width="${R(k(70))}" stroke-linecap="round" opacity=".45"/>
+</g>
 <path d="${sil}" fill="none" ${OUT}/>
-${santaHat(51.6, 17.4, 0.6, 10)}
-<path d="M33.4 33 C33.4 23.6 40.6 18.6 50 18.6 C59.4 18.6 66.6 23.6 66.6 33 C66.6 42.4 59.6 48 50 48 C40.4 48 33.4 42.4 33.4 33Z" fill="${LIME}" ${OUT}/>
-<path d="M35 38.6 C37.6 44.6 44 48 50 48 C56.6 48 62.6 44.4 65 38.6 C62.2 43 56.6 45.6 50 45.6 C43.4 45.6 38 43 35 38.6Z" fill="${LIMED}" opacity=".5"/>
-<circle cx="37.6" cy="29.6" r="9" fill="${LIME}" ${OUT}/>
-<circle cx="62.6" cy="28.8" r="8.4" fill="${LIME}" ${OUT}/>
-${googly(37.6, 29.6, 7.2, 0.36, -0.28)}
-${googly(62.6, 28.8, 6.6, -0.4, 0.3)}
-<path d="M40.6 39.4 C45 44.6 55 44.8 59.8 38.8" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
-<path d="M54 42.6 C54.6 47.8 60 48.2 59.8 43.4 C59.6 42 57.4 41.6 54 42.6Z" fill="${C.pink}" ${IN}/>
-<circle cx="47.4" cy="36.6" r=".95" fill="${INK}"/><circle cx="52.6" cy="36.6" r=".95" fill="${INK}"/>
-${cheek(38.6, 41.4, 2.4)}${cheek(62, 40.8, 2.4)}
+${balls}
+<g clip-path="url(#$tomsil)">${creases}</g>
+${hi(...V(452, 240), 2.2, 0.9, -72)}
+<path d="${smileD}" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
+<path d="${dimple}" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>
+${nostrils}
+<path d="${fringe}" fill="none" ${IN}/>
+<path d="${scarfEnd}" fill="${SCARF}"/>
+<path d="${stripesEnd}" fill="none" stroke="${C.white}" stroke-width="2"/>
+<path d="${scarfEnd}" fill="none" ${OUT}/>
+<path d="${scarfBand}" fill="${SCARF}"/>
+<path d="${stripesBand}" fill="none" stroke="${C.white}" stroke-width="2.2"/>
+<path d="${knit}" fill="none" stroke="${SCARFD}" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+<path d="${scarfBand}" fill="none" ${OUT}/>
 `;
 }
 
@@ -293,7 +428,7 @@ export const SET_A = {
     name: 'Tom, die Eidechse',
     catch: 'Eidechsen',
     line: 'Tom schickt dir 🦎🦎🦎🦎🦎 – auf Eidechsisch heißt das: Tag 1, mega gemacht!',
-    draw: () => ({ defs: '', body: place(tom(), [53, 7], { s: 0.9, dy: 4 }) }),
+    draw: () => ({ defs: '', body: place(tom(), [66.5, 18.29], { s: 0.945, dx: -0.8, dy: -1.15 }) }),
   },
   3: {
     name: 'Pfirsich',
@@ -322,7 +457,7 @@ export const SET_A = {
   12: {
     name: 'Mini-Hantel',
     catch: 'Mini-Hanteln',
-    line: 'Halbzeit! Und die einzige Hantel, die du heute nicht stemmen musst – nur aufhängen.',
+    line: 'Halbzeit! Die einzige Hantel in diesem Kalender – und die musst du nur aufhängen.',
     draw: () => ({ defs: '', body: place(dumbbell(), [50, 47], { s: 0.98 }) }),
   },
   20: {
