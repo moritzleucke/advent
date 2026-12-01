@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="75%">
+      <stop offset="0" stop-color="#2f6b50"/><stop offset=".65" stop-color="#1f4d3a"/><stop offset="1" stop-color="#163828"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="55%" cy="48%" r="70%">
+      <stop offset="0" stop-color="#fff6dc"/><stop offset=".45" stop-color="#f7dc95"/><stop offset=".85" stop-color="#d9a640"/><stop offset="1" stop-color="#a8761a"/>
+    </radialGradient>
+    <radialGradient id="peach" cx="38%" cy="34%" r="72%">
+      <stop offset="0" stop-color="#ffe4bd"/><stop offset=".5" stop-color="#f6a37b"/><stop offset="1" stop-color="#d9435f"/>
+    </radialGradient>
+    <linearGradient id="leaf" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#e3d3bf"/><stop offset=".55" stop-color="#fbf5ec"/><stop offset="1" stop-color="#fffdf8"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#f0cb73" stop-opacity=".55"/><stop offset="1" stop-color="#f0cb73" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g fill="#e0b450" opacity=".55">
+    <circle cx="70" cy="92" r="4"/><circle cx="430" cy="78" r="3.5"/><circle cx="452" cy="300" r="4"/><circle cx="64" cy="330" r="3"/>
+    <circle cx="120" cy="440" r="3.5"/><circle cx="400" cy="440" r="4"/><circle cx="256" cy="56" r="3"/><circle cx="96" cy="208" r="2.5"/>
+  </g>
+  <circle cx="290" cy="256" r="190" fill="url(#halo)"/>
+  <!-- recess -->
+  <rect x="198" y="136" width="178" height="240" rx="20" fill="#7a5414"/>
+  <rect x="202" y="140" width="170" height="232" rx="17" fill="url(#glow)"/>
+  <rect x="202" y="140" width="170" height="232" rx="17" fill="none" stroke="#6b4a10" stroke-opacity=".35" stroke-width="6"/>
+  <!-- peach -->
+  <g transform="translate(176 146) scale(3.45)">
+    <ellipse cx="32" cy="53" rx="15" ry="2.6" fill="#a8761a" opacity=".35"/>
+    <path d="M32 19c-6.5-5-18-3-18 11 0 12 9 22 18 22s18-10 18-22c0-14-11.5-16-18-11z" fill="url(#peach)"/>
+    <path d="M32 21c-3.4 7-3.4 18 0 28" fill="none" stroke="#b3263e" stroke-width="3.2" stroke-linecap="round" opacity=".5"/><path d="M33.6 22c-1.8 7-1.8 17 .6 26" fill="none" stroke="#ffe4bd" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>
+    <path d="M32.6 18.2c2-6 7.8-9.4 14.6-8.2-2.6 5.8-8.4 9.2-14.6 8.2z" fill="#2f7a55"/>
+    <path d="M32 19.5c-.4-3 .1-5.6 1.6-8" fill="none" stroke="#7a5a3a" stroke-width="2.2" stroke-linecap="round"/>
+    <ellipse cx="23" cy="28" rx="4" ry="5.5" fill="#fff" opacity=".35" transform="rotate(-20 23 28)"/>
+  </g>
+  <!-- open door leaf (swung toward the viewer, hinge on the left edge of the recess) -->
+  <path d="M202 140 L132 112 Q126 110 126 117 L126 395 Q126 402 132 400 L202 372 Z" fill="url(#leaf)"/>
+  <path d="M195 152 L138 129 L138 383 L195 360 Z" fill="none" stroke="#b3263e" stroke-opacity=".45" stroke-width="3" stroke-dasharray="9 7" stroke-linejoin="round"/>
+  <circle cx="142" cy="258" r="7" fill="#e0b450" stroke="#a8761a" stroke-width="2"/>
+  <path d="M202 140 L202 372" stroke="#5c4d45" stroke-opacity=".35" stroke-width="3"/>
+  <!-- sparkles -->
+  <g fill="#fff3c9">
+    <path d="M392 118 q4 20 22 24 q-18 4 -22 24 q-4 -20 -22 -24 q18 -4 22 -24z"/>
+    <path d="M412 206 q2.5 12 13 14 q-10.5 2.5 -13 14 q-2.5 -11.5 -13 -14 q10.5 -2 13 -14z" opacity=".85"/>
+  </g>
+</svg>

@@ -1,0 +1,127 @@
+/* Shared design tokens — every other stylesheet uses only these variables. */
+:root {
+  color-scheme: light;
+  --bg: #fbf5ec;
+  --bg-deep: #f3e9da;
+  --surface: #ffffff;
+  --surface-2: #fdf9f3;
+  --ink: #2a211d;
+  --ink-soft: #5c4d45;
+  --muted: #8a7a70;
+  --line: #e9dccb;
+
+  --pine: #1f4d3a;
+  --pine-2: #2f6b50;
+  --pine-soft: #dcebe2;
+  --berry: #b3263e;
+  --berry-2: #d23c55;
+  --berry-soft: #f8dfe3;
+  --gold: #c08a1e;
+  --gold-2: #e0b450;
+  --gold-soft: #f7ebcd;
+  --snow: #ffffff;
+
+  --on-accent: #ffffff;
+
+  --fig-ink: #2a211d;
+  --fig-far: rgba(42, 33, 29, 0.35);
+  --fig-glute: #d23c55;
+  --fig-mat: #e3d3bf;
+  --fig-prop: #b9a48d;
+
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-pill: 999px;
+
+  --shadow-1: 0 1px 2px rgba(60, 30, 10, 0.06), 0 2px 8px rgba(60, 30, 10, 0.06);
+  --shadow-2: 0 6px 24px rgba(60, 30, 10, 0.12);
+  --shadow-glow: 0 0 0 3px rgba(224, 180, 80, 0.45), 0 6px 24px rgba(224, 180, 80, 0.35);
+
+  --gutter: 16px;
+  --max-w: 560px;
+  --tap: 48px;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #12100f;
+    --bg-deep: #0b0a09;
+    --surface: #1d1916;
+    --surface-2: #241f1b;
+    --ink: #f6eee4;
+    --ink-soft: #d9cbbd;
+    --muted: #a39385;
+    --line: #362e28;
+
+    --pine: #4f9a76;
+    --pine-2: #6db892;
+    --pine-soft: #1b2e25;
+    --berry: #e05a70;
+    --berry-2: #ee7487;
+    --berry-soft: #3a1c22;
+    --gold: #e0b450;
+    --gold-2: #f0cb73;
+    --gold-soft: #3a2f17;
+
+    --on-accent: #ffffff;
+
+    --fig-ink: #f6eee4;
+    --fig-far: rgba(246, 238, 228, 0.35);
+    --fig-glute: #ee7487;
+    --fig-mat: #3d342d;
+    --fig-prop: #6d5f53;
+
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
+    --shadow-2: 0 6px 24px rgba(0, 0, 0, 0.5);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #12100f;
+  --bg-deep: #0b0a09;
+  --surface: #1d1916;
+  --surface-2: #241f1b;
+  --ink: #f6eee4;
+  --ink-soft: #d9cbbd;
+  --muted: #a39385;
+  --line: #362e28;
+  --pine: #4f9a76;
+  --pine-2: #6db892;
+  --pine-soft: #1b2e25;
+  --berry: #e05a70;
+  --berry-2: #ee7487;
+  --berry-soft: #3a1c22;
+  --gold: #e0b450;
+  --gold-2: #f0cb73;
+  --gold-soft: #3a2f17;
+  --fig-ink: #f6eee4;
+  --fig-far: rgba(246, 238, 228, 0.35);
+  --fig-glute: #ee7487;
+  --fig-mat: #3d342d;
+  --fig-prop: #6d5f53;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-2: 0 6px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* Pictogram styles (used by js/figure.js) */
+.fig { display: block; width: 100%; height: auto; overflow: visible; }
+.fig-seg { stroke-linecap: round; fill: none; }
+.fig-body, .fig-near { stroke: var(--fig-ink); }
+.fig-far { stroke: var(--fig-far); }
+.fig-head { fill: var(--fig-ink); }
+.fig-glute { fill: var(--fig-glute); }
+.fig-mat { stroke: var(--fig-mat); stroke-width: 5; stroke-linecap: round; }
+.fig-prop { stroke: var(--fig-prop); stroke-width: 4; stroke-linecap: round; }
+.fig-prop-box { fill: var(--fig-mat); stroke: var(--fig-prop); stroke-width: 2; }

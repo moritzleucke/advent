@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Po-Adventskalender</title>
+  <meta name="description" content="24 Türchen, 24 Po-Workouts à 10 Minuten – und jeden Tag ein Anhänger für deinen Weihnachtsbaum.">
+  <meta name="theme-color" content="#fbf5ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12100f" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Po-Advent">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600..800;1,9..144,600..800&family=Nunito:wght@400..800&display=swap">
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/player.css">
+  <link rel="stylesheet" href="css/game.css">
+
+  <link rel="modulepreload" href="js/store.js">
+  <link rel="modulepreload" href="js/dates.js">
+  <link rel="modulepreload" href="js/config.js">
+  <link rel="modulepreload" href="js/figure.js">
+  <link rel="modulepreload" href="js/data/exercises.js">
+  <link rel="modulepreload" href="js/data/program.js">
+  <link rel="modulepreload" href="js/data/poses.js">
+  <link rel="modulepreload" href="js/data/poses-a.js">
+  <link rel="modulepreload" href="js/data/poses-b.js">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div id="app" class="app">
+    <div class="boot" aria-hidden="true">
+      <span class="boot-dot"></span><span class="boot-dot"></span><span class="boot-dot"></span>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <noscript>
+    <div class="noscript">
+      <p class="noscript-title">Hoppla! 🎄</p>
+      <p>Dein Po-Adventskalender braucht JavaScript, damit sich die Türchen öffnen lassen.
+        Bitte aktiviere JavaScript in deinem Browser (oder öffne die Seite in Chrome) – dann kann’s losgehen.</p>
+    </div>
+  </noscript>
+</body>
+</html>
